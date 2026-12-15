@@ -1,0 +1,66 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    #c-win { left: 40px; top: 467px; width: 640px; height: 330px; }
+    #c-win .ml { font-size: 17.5px; }
+    #c-win .ml em { font-style: normal; color: #f2c14e; width: 82px; }
+    #c-win .ml u { text-decoration: none; color: var(--blue-hi); margin-right: 12px; }
+    #c-hi { position: absolute; left: 0; right: 0; top: 114px; height: 44px; background: rgba(111, 149, 255, 0.18); box-shadow: inset 4px 0 0 var(--blue-hi); opacity: 0; }
+    #c-cmd { top: 262px; color: var(--green-on-dark) !important; clip-path: inset(0 100% 0 0); }
+    #c-lost { left: 238px; top: 820px; }
+    #c-ok { left: 249px; top: 820px; }
+    #c-cnt { position: absolute; left: 0; width: 720px; top: 890px; text-align: center; font-size: 22px; font-weight: 600; color: var(--ink); opacity: 0; }
+    #c-cnt b { font-family: "JetBrains Mono", monospace; font-size: 34px; color: var(--blue); }
+  </style>
+  <div id="root" data-composition-id="ch3" data-width="720" data-height="1280"><div id="c-all" class="layer">
+    <div id="c-num" class="num">03</div>
+    <div class="pillrow"><div id="c-pill" class="pill code">
+      <div class="ico"><svg viewBox="0 0 44 44"><path d="M10 22 A12 12 0 1 0 14 13" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M8 9 L14 13 L10 19" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 16 V23 L27 26" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg></div>
+      <div><b>git reflog</b><small>LỆNH 03 · CỖ MÁY THỜI GIAN</small></div></div></div>
+
+    <div id="c-win" class="win dark">
+      <div class="tb"><i></i><i></i><i></i><span>terminal</span></div>
+      <div id="c-hi"></div>
+      <div class="ml" id="c1" style="top:66px;"><em>e41b20</em><u>HEAD@{0}</u>reset: moving to HEAD~3</div>
+      <div class="ml" id="c2" style="top:114px;"><em>9c07d1</em><u>HEAD@{1}</u>commit: add payment</div>
+      <div class="ml" id="c3" style="top:162px;"><em>51aa3f</em><u>HEAD@{2}</u>commit: fix login</div>
+      <div class="ml" id="c4" style="top:210px;"><em>0d2c88</em><u>HEAD@{3}</u>commit: init api</div>
+      <div class="ml" id="c-cmd">$ git reset --hard HEAD@{1}</div>
+    </div>
+    <div id="c-lost" class="chip red">✕ mất 3 commit</div>
+    <div id="c-ok" class="chip green">✓ đã khôi phục</div>
+    <div id="c-cnt"><b id="c-n">0</b> dòng code bị mất</div>
+  </div></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const E = (sel, t, from = {}, to = {}) => tl.fromTo(sel, { opacity: 0, y: 18, scale: 0.95, filter: "blur(8px)", ...from },
+      { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out", ...to }, t);
+    const OUT = (sel, t) => tl.to(sel, { opacity: 0, filter: "blur(10px)", scale: 0.96, duration: 0.22, ease: "power2.in" }, t);
+    const COUNT = (sel, a, b, t, d, ease = "none", fmt = (v) => Math.round(v)) => {
+      const o = { v: a }, el = document.querySelector(sel);
+      tl.fromTo(o, { v: a }, { v: b, duration: d, ease, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+    };
+
+    tl.fromTo("#c-num", { opacity: 0, scale: 0.9, filter: "blur(14px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" }, 14.95);
+    tl.to("#c-num", { opacity: 0, scale: 1.04, filter: "blur(14px)", duration: 0.2, ease: "power2.in" }, 15.35);
+    E("#c-pill", 15.5, { y: 24, scale: 0.9 }, { ease: "back.out(1.6)", duration: 0.4 });
+    // 16.6 "Lỡ reset mất code?" — the log prints, the bad reset on top, a red chip.
+    E("#c-win", 16.45, { y: 30 });
+    ["#c1", "#c2", "#c3", "#c4"].forEach((l, i) => tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: 0.1 }, 16.6 + i * 0.07));
+    tl.to("#c1", { color: "#ff8a8e", duration: 0.2 }, 16.95);
+    E("#c-lost", 17.0, { y: 10, scale: 0.85 }, { ease: "back.out(2)" });
+    COUNT("#c-n", 0, 248, 17.05, 0.7, "power2.out", (v) => Math.round(v));
+    E("#c-cnt", 17.0, { y: 8 });
+    // 18.0 "Reflog vẫn nhớ mọi thứ." — the commit before the reset lights up.
+    tl.fromTo("#c-hi", { opacity: 0, scaleX: 0.2, transformOrigin: "left center" }, { opacity: 1, scaleX: 1, duration: 0.3, ease: "power2.out" }, 18.05);
+    // 19.5 "Khôi phục trong một lệnh." — type the command, the count goes back to 0.
+    tl.to("#c-cmd", { opacity: 1, duration: 0.01 }, 19.2);
+    tl.fromTo("#c-cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.6, ease: "steps(14)" }, 19.2);
+    tl.to("#c-lost", { opacity: 0, scale: 0.9, duration: 0.15 }, 19.75);
+    E("#c-ok", 19.85, { y: 0, scale: 0.8 }, { ease: "back.out(2)" });
+    COUNT("#c-n", 248, 0, 19.85, 0.5, "power2.in", (v) => Math.round(v));
+    tl.to("#c1", { color: "#e8e8ec", duration: 0.2 }, 19.85);
+    OUT("#c-all", 20.75);
+    window.__timelines["ch3"] = tl;
+  </script>
+</template>

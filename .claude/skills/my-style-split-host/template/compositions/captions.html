@@ -1,0 +1,72 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    #capL { position: absolute; inset: 0; z-index: 9; }
+    .w { position: absolute; left: 0; right: 0; margin: 0 auto; width: max-content; opacity: 0;
+      font-family: "Manrope", sans-serif; font-weight: 800; font-size: 74px; line-height: 1.1; letter-spacing: -0.02em; color: #111; white-space: nowrap; }
+    .k { background: #1f8bff; color: #fff; padding: 0 20px 6px; border-radius: 16px; }
+    .b { color: #1f8bff; }
+    .s { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; font-size: 90px; color: #1f8bff; }
+    .m-full, .m-dark { color: #fff; text-shadow: 0 4px 22px rgba(0,0,0,.55); }
+    .m-full.k, .m-dark.k { text-shadow: none; }
+    .m-full.s, .m-dark.s { color: #fff; }
+  </style>
+  <div id="root" data-composition-id="captions" data-width="1080" data-height="1920">
+    <div id="capL" class="clip" data-start="0" data-duration="21.400" data-track-index="0">
+      <span id="cw000" class="w m-split" style="top:1040px">Muốn</span>
+      <span id="cw001" class="w m-split" style="top:1040px">làm</span>
+      <span id="cw002" class="w m-split" style="top:1040px">phụ</span>
+      <span id="cw003" class="w m-split" style="top:1040px">đề</span>
+      <span id="cw004" class="w m-split" style="top:1040px">tiếng</span>
+      <span id="cw005" class="w m-split" style="top:1040px">Việt</span>
+      <span id="cw006" class="w m-split" style="top:1040px">chạy</span>
+      <span id="cw007" class="w s m-split" style="top:1040px">ngay</span>
+      <span id="cw008" class="w m-split" style="top:1040px">trên</span>
+      <span id="cw009" class="w m-split" style="top:1040px">máy?</span>
+      <span id="cw010" class="w k m-full" style="top:1480px">Miễn phí</span>
+      <span id="cw011" class="w m-full" style="top:1480px">luôn.</span>
+      <span id="cw012" class="w m-split" style="top:1040px">Dùng</span>
+      <span id="cw013" class="w k m-split" style="top:1040px">whisper.cpp</span>
+      <span id="cw014" class="w m-split" style="top:1040px">hơn</span>
+      <span id="cw015" class="w k m-split" style="top:1040px">55.000</span>
+      <span id="cw016" class="w m-split" style="top:1040px">sao</span>
+      <span id="cw017" class="w m-split" style="top:1040px">GitHub.</span>
+      <span id="cw018" class="w m-low" style="top:1250px">Vào</span>
+      <span id="cw019" class="w k m-low" style="top:1250px">Releases</span>
+      <span id="cw020" class="w m-low" style="top:1250px">tải</span>
+      <span id="cw021" class="w m-low" style="top:1250px">bản</span>
+      <span id="cw022" class="w m-low" style="top:1250px">mới</span>
+      <span id="cw023" class="w m-low" style="top:1250px">nhất</span>
+      <span id="cw024" class="w k m-low" style="top:1250px">v1.9.6</span>
+      <span id="cw025" class="w m-split" style="top:1040px">Một</span>
+      <span id="cw026" class="w m-split" style="top:1040px">lệnh,</span>
+      <span id="cw027" class="w m-split" style="top:1040px">11</span>
+      <span id="cw028" class="w m-split" style="top:1040px">giây</span>
+      <span id="cw029" class="w m-split" style="top:1040px">audio</span>
+      <span id="cw030" class="w s m-split" style="top:1040px">xong</span>
+      <span id="cw031" class="w m-split" style="top:1040px">trong</span>
+      <span id="cw032" class="w k m-split" style="top:1040px">7 giây</span>
+      <span id="cw033" class="w m-dark" style="top:1250px">README</span>
+      <span id="cw034" class="w m-dark" style="top:1250px">có</span>
+      <span id="cw035" class="w b m-dark" style="top:1250px">đủ</span>
+      <span id="cw036" class="w m-dark" style="top:1250px">hướng</span>
+      <span id="cw037" class="w m-dark" style="top:1250px">dẫn</span>
+      <span id="cw038" class="w m-full" style="top:1480px">Comment</span>
+      <span id="cw039" class="w k m-full" style="top:1480px">WHISPER</span>
+      <span id="cw040" class="w m-full" style="top:1480px">mình</span>
+      <span id="cw041" class="w m-full" style="top:1480px">gửi</span>
+      <span id="cw042" class="w s m-full" style="top:1480px">hướng dẫn</span>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    // [index, in, out]: one word at a time, pop in, cut out when the next word lands
+    const cues = [[0,0.100,0.317],[1,0.317,0.533],[2,0.533,0.750],[3,0.750,0.967],[4,0.967,1.183],[5,1.183,1.500],[6,1.500,1.862],[7,1.862,2.225],[8,2.225,2.587],[9,2.587,3.050],[10,3.050,3.650],[11,3.650,4.350],[12,4.350,4.925],[13,4.925,5.600],[14,5.600,6.250],[15,6.250,6.900],[16,6.900,7.550],[17,7.550,8.300],[18,8.300,9.100],[19,9.100,10.000],[20,10.000,10.600],[21,10.600,11.200],[22,11.200,11.800],[23,11.800,12.400],[24,12.400,13.100],[25,13.100,13.360],[26,13.360,13.620],[27,13.620,13.880],[28,13.880,14.140],[29,14.140,14.500],[30,14.500,15.067],[31,15.067,15.633],[32,15.633,16.300],[33,16.300,16.800],[34,16.800,17.300],[35,17.300,17.800],[36,17.800,18.300],[37,18.300,18.900],[38,18.900,19.450],[39,19.450,20.100],[40,20.100,20.500],[41,20.500,20.900],[42,20.900,21.400]];
+    cues.forEach(([i, t0, t1]) => {
+      const sel = "#cw" + String(i).padStart(3, "0");
+      tl.fromTo(sel, { opacity: 0, scale: 0.86, filter: "blur(6px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.12, ease: "back.out(2)" }, t0);
+      tl.set(sel, { opacity: 0 }, t1);
+    });
+    window.__timelines["captions"] = tl;
+  </script>
+</template>

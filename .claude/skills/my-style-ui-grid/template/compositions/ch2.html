@@ -1,0 +1,82 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    #b-win { left: 40px; top: 467px; width: 640px; height: 300px; }
+    #b-rail { position: absolute; left: 50px; right: 50px; top: 150px; height: 3px; background: var(--track); }
+    #b-railfill { position: absolute; inset: 0; background: var(--blue); transform-origin: left center; }
+    .cm { position: absolute; top: 137px; width: 30px; height: 30px; margin-left: -15px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 3px #c9c9d1; opacity: 0; }
+    .cm .g, .cm .r { position: absolute; inset: 0; border-radius: 50%; opacity: 0; }
+    .cm .g { background: var(--green); } .cm .r { background: var(--red); }
+    .hx { position: absolute; top: 182px; width: 80px; margin-left: -40px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 13px; color: #8a8a92; opacity: 0; }
+    .tg { position: absolute; top: 92px; margin-left: -34px; width: 68px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 13px; font-weight: 700;
+      letter-spacing: 0.06em; opacity: 0; }
+    #b-probe { position: absolute; top: 122px; left: 0; width: 46px; height: 60px; margin-left: -23px; border-radius: 12px; box-shadow: 0 0 0 3px var(--blue), 0 0 0 9px var(--blue-soft); opacity: 0; }
+    #b-step { left: 245px; top: 790px; }
+    #b-bad { left: 186px; top: 860px; }
+  </style>
+  <div id="root" data-composition-id="ch2" data-width="720" data-height="1280"><div id="b-all" class="layer">
+    <div id="b-num" class="num">02</div>
+    <div class="pillrow"><div id="b-pill" class="pill code">
+      <div class="ico"><svg viewBox="0 0 44 44"><circle cx="19" cy="19" r="10" fill="none" stroke="#fff" stroke-width="3.6"/><path d="M26.5 26.5 L36 36" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
+      <div><b>git bisect</b><small>LỆNH 02 · TÌM COMMIT LỖI</small></div></div></div>
+
+    <div id="b-win" class="win">
+      <div class="tb"><i></i><i></i><i></i><span>git log --oneline</span></div>
+      <div id="b-rail"><div id="b-railfill"></div></div>
+      <div id="b-commits"></div>
+      <div id="b-probe"></div>
+      <div class="tg" id="b-tg-good" style="left:50px; color:var(--green);">GOOD</div>
+      <div class="tg" id="b-tg-bad" style="left:590px; color:var(--red);">BAD</div>
+    </div>
+    <div id="b-step" class="chip ink mono">bước <span id="b-n">1</span> / 3</div>
+    <div id="b-bad" class="chip red">⚠ commit 5c1e9a gây lỗi</div>
+  </div></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const E = (sel, t, from = {}, to = {}) => tl.fromTo(sel, { opacity: 0, y: 18, scale: 0.95, filter: "blur(8px)", ...from },
+      { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out", ...to }, t);
+    const OUT = (sel, t) => tl.to(sel, { opacity: 0, filter: "blur(10px)", scale: 0.96, duration: 0.22, ease: "power2.in" }, t);
+    // Numbers change through a proxy tween (seek-safe, unlike tl.call).
+    const COUNT = (sel, a, b, t, d, ease = "none", fmt = (v) => Math.round(v)) => {
+      const o = { v: a }, el = document.querySelector(sel);
+      tl.fromTo(o, { v: a }, { v: b, duration: d, ease, onUpdate: () => { el.textContent = fmt(o.v); } }, t);
+    };
+
+    // Build the 9 commits on the rail (deterministic, no random).
+    const HASH = ["a1f30c", "7be214", "c90d4e", "e2a7b1", "5c1e9a", "93fd02", "4b8c6e", "d07a3f", "f61b95"];
+    const X = (i) => 50 + i * 67.5;
+    const host = document.querySelector("#b-commits");
+    HASH.forEach((h, i) => {
+      host.insertAdjacentHTML("beforeend", `<div class="cm" id="cm${i}" style="left:${X(i)}px"><i class="g"></i><i class="r"></i></div><div class="hx" id="hx${i}" style="left:${X(i)}px">${h}</div>`);
+    });
+
+    tl.fromTo("#b-num", { opacity: 0, scale: 0.9, filter: "blur(14px)" }, { opacity: 1, scale: 1, filter: "blur(0px)", duration: 0.25, ease: "power3.out" }, 8.95);
+    tl.to("#b-num", { opacity: 0, scale: 1.04, filter: "blur(14px)", duration: 0.2, ease: "power2.in" }, 9.35);
+    E("#b-pill", 9.5, { y: 24, scale: 0.9 }, { ease: "back.out(1.6)", duration: 0.4 });
+    // 10.6 "Bug xuất hiện từ commit nào?" — history appears, first is good, last is bad.
+    E("#b-win", 10.4, { y: 30 });
+    HASH.forEach((h, i) => {
+      tl.fromTo(`#cm${i}`, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, 10.55 + i * 0.05);
+      tl.fromTo(`#hx${i}`, { opacity: 0 }, { opacity: 1, duration: 0.2 }, 10.6 + i * 0.05);
+    });
+    const MARK = (i, kind, t) => tl.fromTo(`#cm${i} .${kind}`, { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, t);
+    MARK(0, "g", 11.2); E("#b-tg-good", 11.2, { y: 6 });
+    MARK(8, "r", 11.45); E("#b-tg-bad", 11.45, { y: 6 });
+    // 12.2 "Chia đôi lịch sử," — the probe halves the range three times.
+    E("#b-step", 12.15, { y: 10, scale: 0.85 }, { ease: "back.out(2)" });
+    tl.fromTo("#b-probe", { opacity: 0, x: X(4) }, { opacity: 1, x: X(4), duration: 0.2 }, 12.2);
+    MARK(4, "r", 12.45);
+    tl.to("#b-probe", { x: X(2), duration: 0.3, ease: "power3.inOut" }, 12.65);
+    MARK(2, "g", 12.95);
+    tl.to("#b-probe", { x: X(3), duration: 0.25, ease: "power3.inOut" }, 13.05);
+    MARK(3, "g", 13.3);
+    COUNT("#b-n", 1, 3, 12.65, 0.5, "steps(2)", (v) => Math.floor(v));
+    // 13.4 "tìm ra trong vài bước." — the first bad commit is #4.
+    tl.to("#b-probe", { x: X(4), duration: 0.25, ease: "power3.inOut" }, 13.4);
+    tl.to("#b-probe", { boxShadow: "0 0 0 3px #e5484d, 0 0 0 9px rgba(229,72,77,0.15)", duration: 0.2 }, 13.65);
+    tl.fromTo("#b-railfill", { scaleX: 0 }, { scaleX: 0.5, duration: 1.6, ease: "none" }, 12.2);
+    E("#b-bad", 13.65, { y: 10, scale: 0.85 }, { ease: "back.out(2)" });
+    OUT("#b-all", 14.75);
+    window.__timelines["ch2"] = tl;
+  </script>
+</template>

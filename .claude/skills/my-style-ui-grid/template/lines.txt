@@ -1,0 +1,21 @@
+# One caption line per row. @seconds = when the line starts (manual mode). Markup: **bold**  *serif*  [boxed]
+@0.05 Dùng **Git** hằng ngày?
+@1.2 Nhớ [3 lệnh] này.
+@3.0 Một,
+@3.5 [git stash.]
+@4.6 Đang code dở mà phải *đổi nhánh?*
+@6.4 Cất tạm hết **thay đổi**
+@7.6 rồi lấy lại *sau.*
+@9.0 Hai,
+@9.5 [git bisect.]
+@10.6 Bug xuất hiện từ **commit** nào?
+@12.2 Chia đôi lịch sử,
+@13.4 tìm ra trong vài *bước.*
+@15.0 Ba,
+@15.5 [git reflog.]
+@16.6 Lỡ **reset** mất code?
+@18.0 Reflog vẫn nhớ *mọi thứ.*
+@19.5 Khôi phục trong một lệnh.
+@21.0 Comment [GIT]
+@22.2 để nhận *cheat sheet.*
+@end 24.85

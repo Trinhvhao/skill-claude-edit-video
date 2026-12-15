@@ -1,0 +1,56 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    /* CTA: a big blue button types the comment keyword, the "you" cursor clicks it, a DM card answers. */
+    #o-btn { position: absolute; left: 230px; top: 560px; width: 260px; height: 112px; border-radius: 56px; background: var(--blue); opacity: 0;
+      display: flex; align-items: center; justify-content: center; gap: 16px;
+      box-shadow: 0 0 0 8px rgba(59, 111, 216, 0.12), 0 16px 34px rgba(59, 111, 216, 0.35); }
+    #o-btn svg { width: 40px; height: 40px; }
+    #o-word { font-family: "JetBrains Mono", monospace; font-size: 44px; font-weight: 700; color: #fff; letter-spacing: 0.12em; width: 100px; white-space: nowrap;
+      clip-path: inset(0 100% 0 0); }
+    #o-dm { position: absolute; left: 80px; top: 470px; width: 560px; height: 420px; border-radius: 28px; background: #0f0f11; opacity: 0; color: #fff;
+      box-shadow: 0 0 0 1.5px #26262b, 0 24px 50px rgba(17, 17, 17, 0.28); }
+    #o-dm .hd { position: absolute; left: 24px; top: 18px; display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
+    #o-dm .hd img { width: 36px; height: 36px; border-radius: 50%; box-shadow: 0 0 0 2px #4a6fd0; }
+    #o-dm .hd small { font-size: 14px; font-weight: 400; color: #8a8a92; }
+    #o-dm h4 { position: absolute; left: 24px; top: 66px; font-size: 20px; font-weight: 600; }
+    .dr { position: absolute; left: 24px; right: 24px; height: 62px; display: flex; align-items: center; gap: 14px; font-family: "JetBrains Mono", monospace;
+      font-size: 21px; font-weight: 600; border-bottom: 1px solid #26262b; opacity: 0; }
+    .dr i { width: 34px; height: 34px; border-radius: 9px; background: var(--blue); display: flex; align-items: center; justify-content: center;
+      font-style: normal; font-size: 15px; }
+    .dr small { position: absolute; right: 0; font-size: 13px; color: var(--green-on-dark); }
+    #o-open { position: absolute; left: 24px; right: 24px; top: 344px; height: 50px; border-radius: 25px; background: var(--blue); display: flex; align-items: center;
+      justify-content: center; font-size: 19px; font-weight: 600; }
+  </style>
+  <div id="root" data-composition-id="outro" data-width="720" data-height="1280"><div id="o-all" class="layer">
+    <div id="o-btn"><svg viewBox="0 0 40 40"><path d="M6 8 H34 V27 H17 L9 34 V27 H6 Z" fill="none" stroke="#fff" stroke-width="3.4" stroke-linejoin="round"/></svg><div id="o-word">GIT</div></div>
+    <div id="o-cur" class="cursor" style="left:640px; top:900px;"><svg viewBox="0 0 22 28"><path d="M2 2 L2 22 L7.5 17 L11.5 26 L15 24.5 L11 16 L19 16 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><span>you</span></div>
+    <div id="o-dm">
+      <div class="hd"><img src="../assets/host.png" alt="" />Trinh Hao IT <small>@itlamcontent · now</small></div>
+      <h4>Cheat sheet · 3 lệnh Git 👇</h4>
+      <div class="dr" id="od1" style="top:110px;"><i>01</i>git stash<small>CẤT TẠM</small></div>
+      <div class="dr" id="od2" style="top:172px;"><i>02</i>git bisect<small>TÌM LỖI</small></div>
+      <div class="dr" id="od3" style="top:234px; border-bottom:none;"><i>03</i>git reflog<small>KHÔI PHỤC</small></div>
+      <div id="o-open">Mở cheat sheet</div>
+    </div>
+  </div></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const E = (sel, t, from = {}, to = {}) => tl.fromTo(sel, { opacity: 0, y: 18, scale: 0.95, filter: "blur(8px)", ...from },
+      { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out", ...to }, t);
+    const OUT = (sel, t) => tl.to(sel, { opacity: 0, filter: "blur(10px)", scale: 0.96, duration: 0.22, ease: "power2.in" }, t);
+
+    // 21.0 "Comment GIT" — button, keyword types in, cursor clicks.
+    E("#o-btn", 20.95, { scale: 0.85, y: 0 }, { ease: "back.out(1.6)", duration: 0.35 });
+    tl.fromTo("#o-word", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.5, ease: "steps(3)" }, 21.15);
+    tl.fromTo("#o-cur", { opacity: 0, x: 40, y: 30 }, { opacity: 1, x: 0, y: 0, duration: 0.4, ease: "power2.out" }, 21.3);
+    tl.to("#o-cur", { x: -230, y: -280, duration: 0.4, ease: "power2.inOut" }, 21.7);
+    tl.to("#o-btn", { scale: 0.94, duration: 0.08, yoyo: true, repeat: 1 }, 22.1);
+    OUT(["#o-btn", "#o-cur"], 22.25);
+    // 22.2 "để nhận cheat sheet." — the DM arrives with the three rows.
+    E("#o-dm", 22.35, { y: 30 });
+    ["#od1", "#od2", "#od3"].forEach((d, i) => E(d, 22.5 + i * 0.12, { y: 8, scale: 1 }, { duration: 0.22 }));
+    OUT("#o-dm", 24.7);
+    window.__timelines["outro"] = tl;
+  </script>
+</template>

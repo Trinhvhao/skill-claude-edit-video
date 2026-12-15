@@ -1,0 +1,34 @@
+# Chỉ theo dõi skill + tài liệu. Media, runtime, project dựng thử... nằm ngoài repo.
+/*
+!/.gitignore
+!/README.md
+!/CLAUDE.md
+!/.claude
+!/styles
+!/library
+
+# .claude: chỉ skills đang dùng (không lấy skills-archive, launch.json)
+/.claude/*
+!/.claude/skills
+
+# styles: chỉ ghi chú nghiên cứu .md (không lấy video, ảnh, srt)
+/styles/**
+!/styles/**/
+!/styles/**/*.md
+
+# library: chỉ manifest + brand kit dạng chữ (không lấy ảnh host, nhạc, footage)
+/library/**
+!/library/manifest.csv
+!/library/brand/
+/library/brand/*
+!/library/brand/BRAND.md
+!/library/brand/brand-title.css
+
+# trong skill: bỏ video mẫu và ảnh sheet (nặng), cache
+/.claude/skills/*/sample.mp4
+/.claude/skills/*/sheet.png
+*.mp4
+*.mov
+__pycache__/
+node_modules/
+*.pyc

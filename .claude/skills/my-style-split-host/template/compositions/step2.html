@@ -1,0 +1,30 @@
+<template>
+  <style>#root { position: absolute; inset: 0; pointer-events: none; }</style>
+  <div id="root" data-composition-id="step2" data-width="1080" data-height="1920">
+    <div class="layer" id="s2L" style="opacity: 0">
+      <div class="trk"><div class="l1">Bước số</div><div class="l2" id="s2T2">Hai</div></div>
+      <div class="dots" style="top: 340px"><i></i><i class="on"></i></div>
+      <!-- lệnh chạy thật trên máy; output chép nguyên từ assets/run.txt -->
+      <div class="win night term" id="s2Term" style="left: 90px; top: 390px; width: 900px; height: 560px"><div class="bar"><i></i><i></i><i></i><span>Terminal</span></div>
+        <pre><span class="g">$</span> <span id="s2Cmd">whisper-cli -m ggml-small.bin -f jfk.wav</span>
+<span id="s2Out"><span class="d">[00:00.000 --&gt; 00:11.000]</span>
+And so my fellow Americans, ask not what your country can do for you, ask what you can do for your country.
+
+<span class="y">total time = 7.48 s</span></span></pre></div>
+      <div class="pills" style="top: 980px"><div class="pill green" id="s2Chip">✓ 11 giây audio → 7,5 giây</div></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#s2L", { opacity: 1 }, 13.0);
+    tl.fromTo("#s2T2", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 13.05);
+    tl.fromTo("#s2Term", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 13.0);
+    // "Một lệnh" -> gõ lệnh
+    tl.fromTo("#s2Cmd", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.9, ease: "steps(38)" }, 13.2);
+    tl.fromTo("#s2Out", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 14.2);
+    // "xong trong 7 giây"
+    tl.fromTo("#s2Chip", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 14.6);
+    tl.set("#s2L", { opacity: 0 }, 16.2);
+    window.__timelines["step2"] = tl;
+  </script>
+</template>

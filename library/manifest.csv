@@ -1,0 +1,5 @@
+﻿id,file,type,style,description,usable_in,usable_out,duration,width,height,fps,orientation,has_audio,tone,keywords,source,license,size_bytes,notes
+brand-host-photo,library/brand/host-photo.png,image,brand,Host portrait Trinh Hao IT (white bg),,,,804,804,,square,no,,host avatar face,user,own,,
+brand-host-avatar,library/brand/host-avatar.png,image,brand,Head-and-collar crop for round avatars,,,,256,256,,square,no,,host avatar,user,own,,
+brand-title-css,library/brand/brand-title.css,css,brand,3-tier channel title style (see BRAND.md),,,,,,,,,,title text gradient pill,user,own,,
+brand-host-head,library/brand/host-head.png,image,brand,Cut-out head sticker (transparent bg) for the Funny Face style,,,,420,570,,portrait,no,funny,host head cutout sticker,user,own,,made with hyperframes remove-background

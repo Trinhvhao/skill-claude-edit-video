@@ -1,0 +1,49 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    /* Host: Trinh Hao IT's photo (library/brand/host-avatar.png -> assets/host.png) in a thin blue ring at the bottom corner. */
+    #av { position: absolute; left: 114px; top: 1138px; width: 0; height: 0; z-index: 25; }
+    #av-in { position: absolute; left: -41px; top: -41px; width: 82px; height: 82px; border-radius: 50%; background: #fff;
+      box-shadow: 0 0 0 2px #4a6fd0, 0 6px 14px rgba(17, 17, 17, 0.10); overflow: hidden; }
+    #av-in svg, #av-in img { width: 82px; height: 82px; display: block; object-fit: cover; }
+    /* Channel name in the opposite bottom corner; swaps sides with the avatar. */
+    .nm { position: absolute; top: 1112px; z-index: 25; opacity: 0; display: flex; flex-direction: column; gap: 3px; }
+    .nm b { font-family: "Be Vietnam Pro", "Manrope", sans-serif; font-weight: 800; font-size: 23px; letter-spacing: -0.02em; color: #111; line-height: 1.1; white-space: nowrap; }
+    .nm small { font-family: "JetBrains Mono", monospace; font-size: 14px; color: #3b6fd8; letter-spacing: 0.02em; white-space: nowrap; }
+    .nm i { display: block; height: 3px; width: 46px; border-radius: 2px; margin-top: 3px;
+      background: linear-gradient(90deg, #ff5a10, #ff7400 35%, #ab4169 60%, #2504fe 82%, #0070fd); }
+    #nm-r { right: 40px; align-items: flex-end; } #nm-l { left: 40px; align-items: flex-start; }
+    #speed { position: absolute; left: -150px; top: -30px; width: 110px; height: 60px; opacity: 0; }
+  </style>
+  <div id="root" data-composition-id="avatar" data-width="720" data-height="1280">
+    <div class="nm" id="nm-r"><b>Trinh Hao IT</b><small>@itlamcontent</small><i></i></div>
+    <div class="nm" id="nm-l"><b>Trinh Hao IT</b><small>@itlamcontent</small><i></i></div>
+    <div id="av">
+      <svg id="speed" viewBox="0 0 110 60"><path d="M4 10 H 96 M18 30 H 104 M8 50 H 90" stroke="#3b6fd8" stroke-width="2.5" stroke-dasharray="9 7" fill="none"/></svg>
+      <div id="av-in"><img src="../assets/host.png" alt="" /></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const DUR = 25; // film length
+    const L = { x: 0, y: 0 }, R = { x: 493, y: -1 };
+    // MOVE also swaps the name to the free corner: avatar left -> name right, and the other way round.
+    const MOVE = (to, t, d = 0.45) => {
+      tl.to("#av", { x: to.x, y: to.y, duration: d, ease: "power3.inOut" }, t);
+      const [out, inn] = to === R ? ["#nm-r", "#nm-l"] : ["#nm-l", "#nm-r"];
+      tl.to(out, { opacity: 0, y: 6, filter: "blur(6px)", duration: 0.18, ease: "power2.in" }, t);
+      tl.fromTo(inn, { opacity: 0, y: 6, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.28, ease: "power3.out" }, t + d - 0.1);
+    };
+    const WHOOSH = (t) => { tl.fromTo("#speed", { opacity: 0 }, { opacity: 1, duration: 0.1 }, t); tl.to("#speed", { opacity: 0, duration: 0.2 }, t + 0.45); };
+    tl.fromTo("#av", { x: 0, y: 0 }, { x: 0, y: 0, duration: 0.01 }, 0);
+    tl.fromTo("#nm-r", { opacity: 0, y: 6, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.28, ease: "power3.out" }, 0.1); // starts with avatar left
+    // EDIT HERE: switch sides at chapter changes, so the corner the graphics need stays free.
+    WHOOSH(2.9); MOVE(R, 2.9, 0.6);
+    MOVE(L, 8.9);
+    MOVE(R, 14.9);
+    MOVE(L, 20.9);
+    // Gentle talking bob through the whole film.
+    tl.fromTo("#av-in", { y: 0 }, { y: -2, duration: 0.24, ease: "sine.inOut", yoyo: true, repeat: Math.floor(DUR / 0.24) - 1 }, 0);
+    window.__timelines["avatar"] = tl;
+  </script>
+</template>

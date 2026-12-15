@@ -1,0 +1,314 @@
+<!doctype html>
+<!--
+  Example in the "Pixel-mosaic UI explainer" style. New topic: why the first 3 seconds of a short video matter.
+  Rules kept: every timed element is a .clip with data-start/data-duration, GSAP animates children only,
+  no CSS transform on tweened elements, no randomness (a fixed hash makes the mosaic and the pixel scatter).
+-->
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920" />
+<title>example</title>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+  :root {
+    --light: #EDEDEE; --dark: #2D2D33;
+    --ink: #232329; --ink-d: #F4F4F6; --mute: #9C9DA0;
+    --blue: #4A7FE4; --blue1: #2B55CF; --blue2: #5C8DF2;
+    --red: #E0475B; --amber: #E8A93A;
+    --card: #FFFFFF; --card-d: #3A3B43;
+    --head: 'Montserrat', sans-serif; --mono: 'JetBrains Mono', monospace;
+    --u: calc(1920px / 1080);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--light); }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--light); font-family: var(--head); color: var(--ink); }
+  .fill { position: absolute; inset: 0; }
+  canvas.mosaic { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+
+  /* brand chip (a plain stand-in, not the reference's logo) */
+  .chip-brand { position: absolute; top: 140px; left: 0; right: 0; display: flex; justify-content: center; }
+  .chip-brand .in { display: flex; align-items: center; gap: 14px; font: 700 30px var(--head); letter-spacing: -0.01em; }
+  .chip-brand .px { display: grid; grid-template-columns: 12px 12px; gap: 3px; }
+  .chip-brand .px i { width: 12px; height: 12px; background: var(--blue); display: block; }
+  .chip-brand .px i:nth-child(2) { background: #9DB8F2; } .chip-brand .px i:nth-child(3) { background: #1E3E9C; }
+
+  /* headline: built word by word */
+  .headline { position: absolute; top: 220px; left: 70px; width: 940px; text-align: center; font: 700 82px/1.0 var(--head); letter-spacing: -0.035em; }
+  .headline .w { display: inline-block; margin: 0 0.1em; opacity: 0; font-size: 0; }
+  .headline .b { background: linear-gradient(90deg, var(--blue1), var(--blue2)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.08em; }
+  .dark .headline { color: var(--ink-d); }
+
+  /* the punch word */
+  .punch { position: absolute; top: 205px; left: 0; right: 0; display: flex; justify-content: center; }
+  .punch .in { opacity: 0; font: 800 230px/1.05 var(--head); letter-spacing: -0.05em; white-space: nowrap; padding: 0 0.05em 0.1em;
+    background: linear-gradient(90deg, var(--blue1), var(--blue2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* the UI stage + pixel scatter layer */
+  .stage { position: absolute; left: 120px; top: 640px; width: 840px; }
+  .card { opacity: 0; background: var(--card); border-radius: 22px; box-shadow: 0 34px 70px rgba(30,35,60,0.13), 0 2px 0 rgba(0,0,0,0.03); border: 1px solid rgba(20,25,45,0.06); overflow: hidden; }
+  .dark .card { background: var(--card-d); border-color: rgba(255,255,255,0.06); box-shadow: 0 40px 80px rgba(0,0,0,0.35); }
+  .bar { display: flex; align-items: center; gap: 14px; padding: 20px 26px; border-bottom: 1px solid rgba(20,25,45,0.07); font: 500 22px var(--mono); color: var(--mute); }
+  .dark .bar { border-color: rgba(255,255,255,0.07); }
+  .dots { display: flex; gap: 8px; } .dots i { width: 12px; height: 12px; border-radius: 50%; background: #D3D4D9; display: block; }
+  .dots i:first-child { background: var(--blue); }
+  .live { margin-left: auto; color: #3BAA6B; } .live.warn { color: var(--amber); }
+  .body { padding: 28px 32px 34px; }
+  .lab { font: 500 22px var(--mono); letter-spacing: 0.18em; color: var(--mute); text-transform: uppercase; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px; font: 700 26px var(--head); letter-spacing: -0.01em; position: relative; }
+  .pill.bad { background: #FCE6E9; color: var(--red); }
+  .pill.good { background: #E3ECFD; color: var(--blue1); }
+  .strike { position: absolute; left: 14px; top: 50%; height: 3px; width: 0; background: var(--red); }
+  .stars { display: flex; gap: 10px; font-size: 52px; line-height: 1; }
+  .stars span { color: #D6D7DC; }
+  .dark .stars span { color: #55565F; }
+  .fx { position: absolute; inset: 0; pointer-events: none; }
+  .fx i { position: absolute; display: block; opacity: 0; }
+
+  /* card A: watch-time curve */
+  .graph { position: relative; height: 300px; margin-top: 18px; }
+  .graph svg { width: 100%; height: 100%; }
+  .axis { display: flex; justify-content: space-between; font: 500 20px var(--mono); color: var(--mute); margin-top: 8px; }
+  .stat { display: flex; align-items: center; justify-content: space-between; margin-top: 26px; }
+  .big { font: 800 84px/1 var(--head); letter-spacing: -0.04em; color: var(--red); }
+
+  /* card B: draft hook (dark) */
+  .field { margin-top: 14px; padding: 22px 24px; border-radius: 14px; background: #2A2B31; font: 500 30px/1.35 var(--head); color: #B9BAC2; }
+  .prog { margin-top: 26px; height: 10px; border-radius: 6px; background: #4A4B54; overflow: hidden; }
+  .prog i { display: block; height: 100%; width: 0; background: var(--red); border-radius: 6px; }
+  .row2 { display: flex; align-items: center; justify-content: space-between; margin-top: 30px; }
+  .stamp { position: absolute; left: 0; right: 0; top: 150px; display: flex; justify-content: center; }
+  .stamp .in { opacity: 0; padding: 10px 34px; border: 8px solid var(--red); border-radius: 16px; color: var(--red); font: 800 96px/1 var(--head); letter-spacing: -0.02em; background: rgba(45,45,51,0.55); rotate: -11deg; }
+
+  /* card C: fixed hook */
+  .top { display: flex; gap: 28px; }
+  .thumb { width: 210px; height: 270px; border-radius: 16px; flex: none; position: relative; overflow: hidden;
+    background: linear-gradient(160deg, #3B4A8C 0%, #1C2147 60%, #14162E 100%); }
+  .thumb .pl { position: absolute; left: 82px; top: 108px; width: 0; height: 0; border-left: 46px solid rgba(255,255,255,0.9); border-top: 28px solid transparent; border-bottom: 28px solid transparent; }
+  .thumb b { position: absolute; width: 26px; height: 26px; background: var(--blue); display: block; }
+  .meta { display: flex; flex-direction: column; gap: 18px; padding-top: 4px; }
+  .keep { font: 700 30px var(--head); color: var(--ink); letter-spacing: -0.01em; }
+  .keep span { color: var(--blue1); }
+  .hook { margin-top: 26px; padding: 20px 22px; border-radius: 14px; border: 3px solid #E4E5EA; display: flex; align-items: center; gap: 18px; position: relative; }
+  .hook .t { font: 700 32px/1.3 var(--head); color: var(--ink); letter-spacing: -0.015em; }
+  .hook .ck { flex: none; width: 48px; height: 48px; border-radius: 50%; background: var(--blue); color: #fff; font: 800 30px/48px var(--head); text-align: center; opacity: 0; }
+  .hook .ring { position: absolute; inset: -3px; border-radius: 14px; border: 3px solid var(--blue); opacity: 0; }
+
+  /* skyline transitions */
+  .sky .col { position: absolute; bottom: 0; width: 41px; height: 0; background: var(--dark); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="example" data-width="1080" data-height="1920" data-fps="30" data-rate="30" data-start="0" data-duration="15.000" data-shape="vertical">
+
+  <!-- backgrounds -->
+  <div id="bgL1" class="clip fill" data-start="0" data-duration="5.200" data-track-index="0" style="z-index:0"><canvas class="mosaic" data-tone="light" width="1080" height="1920"></canvas></div>
+  <div id="bgD" class="clip fill" data-start="5.100" data-duration="4.200" data-track-index="1" style="z-index:0"><canvas class="mosaic" data-tone="dark" width="1080" height="1920"></canvas></div>
+  <div id="bgL2" class="clip fill" data-start="9.300" data-duration="5.700" data-track-index="2" style="z-index:0"><canvas class="mosaic" data-tone="light" width="1080" height="1920"></canvas></div>
+
+  <!-- skyline: light -> dark (columns rise) and dark -> light (columns fall) -->
+  <div id="sky1" class="clip fill sky" data-start="4.250" data-duration="0.950" data-track-index="3" style="z-index:1"></div>
+  <div id="sky2" class="clip fill sky" data-start="9.300" data-duration="0.950" data-track-index="4" style="z-index:1"></div>
+
+  <!-- brand chips -->
+  <div id="brandA" class="clip chip-brand" data-start="0" data-duration="4.800" data-track-index="5" style="z-index:3"><div class="in"><span class="px"><i></i><i></i><i></i><i></i></span>Kênh của bạn</div></div>
+  <div id="brandB" class="clip chip-brand dark" data-start="4.800" data-duration="4.650" data-track-index="6" style="z-index:3"><div class="in" style="color:var(--ink-d)"><span class="px"><i></i><i></i><i></i><i></i></span>Kênh của bạn</div></div>
+  <div id="brandC" class="clip chip-brand" data-start="9.450" data-duration="5.550" data-track-index="7" style="z-index:3"><div class="in"><span class="px"><i></i><i></i><i></i><i></i></span>Kênh của bạn</div></div>
+
+  <!-- ===== Scene A (light) ===== -->
+  <div id="sceneA" class="clip fill" data-start="0" data-duration="4.600" data-track-index="8" style="z-index:5">
+    <div class="headline" id="hA"><span class="w">Người</span><span class="w">xem</span><span class="w">chỉ</span><span class="w">cho</span><br><span class="w">bạn</span><span class="w b" id="hA-key">3 giây.</span></div>
+    <div class="punch" id="pA"><div class="in">3 giây.</div></div>
+    <div class="stage" id="stA">
+      <div class="card">
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span>reel_01 · thống kê<span class="live">● live</span></div>
+        <div class="body">
+          <div class="lab">Thời gian xem</div>
+          <div class="graph">
+            <svg viewBox="0 0 776 300" preserveAspectRatio="none">
+              <line x1="0" y1="299" x2="776" y2="299" stroke="#E4E5EA" stroke-width="2"/>
+              <line x1="155" y1="0" x2="155" y2="300" stroke="#F0C2C9" stroke-width="2" stroke-dasharray="8 8"/>
+              <path id="curveA" d="M0 18 C 60 22, 110 40, 155 190 S 260 232, 400 240 S 640 250, 776 254" fill="none" stroke="#E0475B" stroke-width="7" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="axis"><span>0s</span><span style="margin-left:-500px;color:#E0475B">3s</span><span>15s</span></div>
+          <div class="stat">
+            <div class="pill bad" id="badA">✕ lướt qua ở giây thứ 3</div>
+            <div class="big" id="numA">0%</div>
+          </div>
+        </div>
+      </div>
+      <div class="fx"></div>
+    </div>
+  </div>
+
+  <!-- ===== Scene B (dark) ===== -->
+  <div id="sceneB" class="clip fill dark" data-start="5.100" data-duration="4.100" data-track-index="9" style="z-index:5">
+    <div class="headline" id="hB"><span class="w">Mở</span><span class="w">đầu</span><span class="w">bằng</span><span class="w">lời</span><br><span class="w">chào?</span><span class="w">Họ</span><span class="w b">lướt</span><span class="w b">mất.</span></div>
+    <div class="stage" id="stB">
+      <div class="card">
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span>bản nháp · hook<span class="live warn">● đang chạy</span></div>
+        <div class="body">
+          <div class="lab">Câu mở đầu</div>
+          <div class="field">“Xin chào cả nhà, hôm nay mình sẽ chia sẻ với mọi người một chút về…”</div>
+          <div class="prog"><i id="progB"></i></div>
+          <div class="row2">
+            <div class="lab">Đánh giá</div>
+            <div class="stars" id="starsB"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="stamp" id="stampB"><div class="in">BỊ LƯỚT</div></div>
+      <div class="fx"></div>
+    </div>
+  </div>
+
+  <!-- ===== Scene C (light) ===== -->
+  <div id="sceneC" class="clip fill" data-start="9.800" data-duration="5.200" data-track-index="10" style="z-index:5">
+    <div class="headline" id="hC"><span class="w">Vào</span><span class="w">thẳng</span><span class="w">câu</span><span class="w">móc,</span><br><span class="w">họ</span><span class="w">sẽ</span><span class="w b" id="hC-key">ở lại.</span></div>
+    <div class="punch" id="pC"><div class="in">ở lại.</div></div>
+    <div class="stage" id="stC">
+      <div class="card">
+        <div class="bar"><span class="dots"><i></i><i></i><i></i></span>reel_02 · đánh giá<span class="live">● live</span></div>
+        <div class="body">
+          <div class="top">
+            <div class="thumb"><div class="pl"></div><b style="left:20px;top:22px"></b><b style="left:164px;top:214px;background:#9DB8F2"></b><b style="left:138px;top:240px"></b></div>
+            <div class="meta">
+              <div class="lab">Đánh giá</div>
+              <div class="stars" id="starsC"><span>★</span><span>★</span><span>★</span><span>★</span><span>★</span></div>
+              <div style="position:relative;height:56px">
+                <div class="pill bad" id="badC" style="position:absolute;left:0;top:0;white-space:nowrap">✕ mở đầu chậm<span class="strike"></span></div>
+                <div class="pill good" id="goodC" style="position:absolute;left:0;top:0;opacity:0;white-space:nowrap">✓ có câu móc giây 1</div>
+              </div>
+              <div class="keep">Giữ chân: <span id="numC">0%</span></div>
+            </div>
+          </div>
+          <div class="hook"><div class="t">“3 lỗi khiến video của bạn bị lướt ngay.”</div><div class="ck">✓</div><div class="ring"></div></div>
+        </div>
+      </div>
+      <div class="fx"></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  const tl = gsap.timeline({ paused: true });
+  const H = (i) => { const x = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return x - Math.floor(x); }; // fixed hash, not random
+
+  // --- mosaic backgrounds (static) ---
+  document.querySelectorAll('canvas.mosaic').forEach((cv, k) => {
+    const c = cv.getContext('2d'), dark = cv.dataset.tone === 'dark', S = 40;
+    const tones = dark ? ['#2D2D33', '#2A2A30', '#313137', '#35353C', '#28282D'] : ['#EDEDEE', '#E8E8EA', '#F1F1F2', '#E4E5E7', '#F4F4F5'];
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 27; x++) {
+      const n = H(x * 131 + y * 7 + k * 991);
+      c.fillStyle = n > 0.985 ? (dark ? '#2F4A86' : '#DCE4F5') : tones[Math.floor(H(x * 17 + y * 113 + k) * tones.length)];
+      c.fillRect(x * S, y * S, S, S);
+    }
+    const g = c.createLinearGradient(0, 1100, 0, 1920);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, dark ? 'rgba(0,0,0,0.18)' : 'rgba(40,45,70,0.05)');
+    c.fillStyle = g; c.fillRect(0, 0, 1080, 1920);
+  });
+
+  // --- skyline columns ---
+  ['#sky1', '#sky2'].forEach((s) => { const el = document.querySelector(s);
+    for (let i = 0; i < 27; i++) { const d = document.createElement('i'); d.className = 'col'; d.style.left = (i * 40) + 'px'; el.appendChild(d); } });
+  const snap80 = { height: (v) => Math.round(parseFloat(v) / 80) * 80 + 'px' };
+  tl.fromTo('#sky1 .col', { height: 0 }, { height: 1920, duration: 0.5, ease: 'power2.in', modifiers: snap80, stagger: (i) => H(i + 5) * 0.35 }, 4.3);
+  tl.fromTo('#sky2 .col', { height: 1920 }, { height: 0, duration: 0.5, ease: 'power2.out', modifiers: snap80, stagger: (i) => H(i + 50) * 0.35, immediateRender: false }, 9.3);
+  tl.set('#sky2 .col', { height: 1920 }, 0);
+
+  // --- pixel scatter squares inside each stage ---
+  function buildFx(stage, dark) {
+    const fx = document.querySelector(stage + ' .fx'), card = document.querySelector(stage + ' .card');
+    const w = card.offsetWidth, h = card.offsetHeight, out = [];
+    for (let i = 0; i < 44; i++) {
+      const s = 22 + Math.round(H(i * 3 + w) * 16), d = document.createElement('i');
+      const blue = H(i * 7 + h) > 0.62;
+      d.style.cssText = `left:${Math.round(H(i * 11 + 1) * (w - s))}px;top:${Math.round(H(i * 13 + 2) * (h - s))}px;width:${s}px;height:${s}px;background:${blue ? '#4A7FE4' : (dark ? '#4A4B54' : '#FFFFFF')};${blue ? '' : 'box-shadow:0 4px 10px rgba(30,35,60,0.12);'}`;
+      d.dataset.dx = Math.round((H(i * 5 + 9) - 0.5) * 140); d.dataset.dy = Math.round((H(i * 9 + 4) - 0.5) * 140);
+      fx.appendChild(d); out.push(d);
+    }
+    return out;
+  }
+  function assemble(stage, sq, t) {
+    sq.forEach((d, i) => {
+      const at = t + H(i + 31) * 0.18;
+      tl.fromTo(d, { opacity: 1, x: +d.dataset.dx, y: +d.dataset.dy, scale: 1 }, { x: 0, y: 0, opacity: 0, scale: 0.6, duration: 0.32, ease: 'power3.out', immediateRender: false }, at);
+    });
+    tl.fromTo(stage + ' .card', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.28, ease: 'power3.out' }, t + 0.1);
+  }
+  function shatter(stage, sq, t) {
+    tl.to(stage + ' .card', { opacity: 0, duration: 0.14, ease: 'power1.in' }, t + 0.04);
+    sq.forEach((d, i) => {
+      const at = t + H(i + 77) * 0.12;
+      tl.fromTo(d, { opacity: 1, x: 0, y: 0, scale: 1 }, { x: +d.dataset.dx * 0.8, y: +d.dataset.dy * 0.8 - 40, opacity: 0, scale: 0.5, duration: 0.38, ease: 'power2.out', immediateRender: false }, at);
+    });
+  }
+  // words: blur-to-sharp with a small lift
+  function words(sel, times) {
+    document.querySelectorAll(sel + ' .w').forEach((w, i) => { if (times[i] == null) return;
+      tl.set(w, { fontSize: '82px' }, times[i]);
+      tl.fromTo(w, { opacity: 0, y: 14, filter: 'blur(10px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.2, ease: 'power2.out' }, times[i]); });
+  }
+  function headOut(sel, t) { tl.to(sel, { opacity: 0, filter: 'blur(14px)', duration: 0.16, ease: 'power1.in' }, t); }
+  // the punch word: headline ghosts, word slams in huge, holds, snaps back into the line
+  function punch(head, keySel, pSel, t, hold) {
+    const others = document.querySelectorAll(head + ' .w:not(' + keySel + ')');
+    tl.to(others, { opacity: 0.14, duration: 0.07 }, t);
+    tl.fromTo(pSel + ' .in', { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.08, ease: 'power4.out' }, t);
+    tl.to(pSel + ' .in', { opacity: 0, scale: 0.42, y: 60, duration: 0.12, ease: 'power3.in' }, t + hold);
+    tl.set(keySel, { fontSize: '82px' }, t + hold + 0.08);
+    tl.fromTo(keySel, { opacity: 0, filter: 'blur(0px)', y: 0 }, { opacity: 1, duration: 0.08, immediateRender: false }, t + hold + 0.08);
+    tl.to(others, { opacity: 1, duration: 0.1 }, t + hold + 0.08);
+  }
+  function count(sel, from, to, at, dur, fmt = (v) => Math.round(v) + '%', ease = 'power2.out') {
+    const el = document.querySelector(sel), s = { v: from };
+    el.textContent = fmt(from);
+    tl.fromTo(s, { v: from }, { v: to, duration: dur, ease, onUpdate: () => { el.textContent = fmt(s.v); } }, at);
+  }
+
+  const sqA = buildFx('#stA', false), sqB = buildFx('#stB', true), sqC = buildFx('#stC', false);
+
+  // ===== Scene A =====
+  words('#hA', [0.2, 0.42, 0.62, 0.8, 1.0]);
+  assemble('#stA', sqA, 0.45);
+  const curve = document.querySelector('#curveA'), L = curve.getTotalLength();
+  curve.style.strokeDasharray = L;
+  tl.fromTo(curve, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: 1.3, ease: 'power1.inOut' }, 0.9);
+  punch('#hA', '#hA-key', '#pA', 1.35, 0.75);
+  tl.fromTo('#badA', { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.22, ease: 'power3.out' }, 2.3);
+  count('#numA', 0, 62, 2.35, 1.1);
+  headOut('#hA', 4.0);
+  shatter('#stA', sqA, 4.02);
+
+  // ===== Scene B =====
+  assemble('#stB', sqB, 5.2);
+  words('#hB', [5.3, 5.5, 5.7, 5.88, 6.08, 7.55, 7.75, 7.95]);
+  tl.fromTo('#progB', { width: '0%' }, { width: '34%', duration: 1.8, ease: 'none' }, 5.6);
+  tl.to('#starsB span:nth-child(1)', { color: '#E8A93A', duration: 0.12 }, 6.5);
+  tl.fromTo('#stampB .in', { opacity: 0, scale: 2.3 }, { opacity: 1, scale: 1, duration: 0.13, ease: 'power4.in' }, 7.05);
+  tl.fromTo('#stB .card', { x: 0 }, { x: 10, duration: 0.04, yoyo: true, repeat: 3, ease: 'none', immediateRender: false }, 7.18);
+  headOut('#hB', 8.75);
+  tl.to('#stampB .in', { opacity: 0, duration: 0.1 }, 8.78);
+  shatter('#stB', sqB, 8.78);
+
+  // ===== Scene C =====
+  words('#hC', [9.95, 10.12, 10.3, 10.48, 10.75, 10.95]);
+  assemble('#stC', sqC, 10.15);
+  tl.set('#starsC span:nth-child(-n+2)', { color: '#E8A93A' }, 0);
+  punch('#hC', '#hC-key', '#pC', 11.35, 0.75);
+  tl.fromTo('#badC .strike', { width: 0 }, { width: '86%', duration: 0.18, ease: 'power2.out' }, 12.3);
+  tl.to('#badC', { opacity: 0, duration: 0.12 }, 12.6);
+  tl.fromTo('#goodC', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.2, ease: 'back.out(2)' }, 12.62);
+  tl.to('#starsC span', { color: '#4A7FE4', duration: 0.1, stagger: 0.09 }, 12.65);
+  tl.fromTo('#starsC span', { scale: 1 }, { scale: 1.25, duration: 0.09, yoyo: true, repeat: 1, stagger: 0.09, immediateRender: false }, 12.65);
+  count('#numC', 0, 87, 12.7, 1.2);
+  tl.to('#stC .hook', { borderColor: '#4A7FE4', backgroundColor: '#F3F7FF', duration: 0.15 }, 12.9);
+  tl.fromTo('#stC .ring', { opacity: 0.7, scale: 1 }, { opacity: 0, scale: 1.06, duration: 0.45, ease: 'power2.out' }, 12.9);
+  tl.fromTo('#stC .ck', { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.25, ease: 'back.out(3)' }, 12.95);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines['example'] = tl;
+</script>
+</body>
+</html>

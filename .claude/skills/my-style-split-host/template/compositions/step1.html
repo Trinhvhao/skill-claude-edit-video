@@ -1,0 +1,52 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    #s1Win { transform-origin: 50% 0%; }
+  </style>
+  <div id="root" data-composition-id="step1" data-width="1080" data-height="1920">
+    <div class="layer" id="s1L" style="opacity: 0">
+      <!-- tracker mục: "Bước số" + chữ số bằng chữ + chấm (chấm thứ k xanh) -->
+      <div class="trk"><div class="l1" id="s1T1">Bước số</div><div class="l2" id="s1T2">Một</div></div>
+      <div class="dots" style="top: 340px"><i class="on"></i><i></i></div>
+      <!-- A 4.3–8.2: bằng chứng: phóng vào nút Star thật, khoanh xanh, bộ đếm chạy lên số thật (assets/facts.json) -->
+      <div id="s1A">
+        <div class="win" id="s1Win" style="left: 90px; top: 390px; width: 900px"><div class="bar"><i></i><i></i><i></i><span>github.com/ggml-org/whisper.cpp</span></div>
+          <img src="assets/repo_top.png" alt="" />
+          <!-- khoanh = marks.star × 900/1280, cộng 40 px thanh trình duyệt, nới 8 px mỗi phía -->
+          <div class="hl" id="s1Hl" style="left: 795px; top: 164px; width: 91px; height: 36px"></div></div>
+        <div class="stat" id="s1Stat" style="top: 820px"><b id="s1N">0</b><small>sao trên GitHub</small></div>
+      </div>
+      <!-- B 8.2–13.0: thao tác thật (video vClick ở root nằm trong ô này) + pill chú thích -->
+      <div id="s1B">
+        <div class="win" id="s1Win2" style="left: 40px; top: 400px; width: 1000px"><div class="bar"><i></i><i></i><i></i><span>github.com/ggml-org/whisper.cpp/releases</span></div><div style="height: 672px; background: #fff"></div></div>
+        <div class="pills" style="top: 1140px"><div class="pill blue" id="s1P1">Bản mới nhất v1.9.6</div><div class="pill green" id="s1P2">✓ MIT · miễn phí</div></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const STARS = 55886; // facts.repo.stars
+    tl.set("#s1L", { opacity: 1 }, 4.3);
+    tl.fromTo("#s1T2", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 4.35);
+    // A
+    tl.set("#s1B", { opacity: 0 }, 4.3);
+    tl.fromTo("#s1Win", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 4.3);
+    // "whisper.cpp" -> phóng vào nút Star
+    tl.fromTo("#s1Win", { scale: 1, x: 0 }, { scale: 1.9, x: -741, y: -20, duration: 0.8, ease: "power3.inOut" }, 4.8);
+    tl.fromTo("#s1Hl", { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2)" }, 5.5);
+    // "hơn 55.000 sao"
+    tl.fromTo("#s1Stat", { y: 60, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 5.7);
+    const n = { v: 0 };
+    tl.fromTo(n, { v: 0 }, { v: STARS, duration: 1.4, ease: "power2.out",
+      onUpdate: () => { document.getElementById("s1N").textContent = Math.round(n.v).toLocaleString("de-DE") + "+"; } }, 5.75);
+    tl.set("#s1A", { opacity: 0 }, 8.2);
+    // B: "Vào Releases" (video ở root bắt đầu 8.3)
+    tl.set("#s1B", { opacity: 1 }, 8.2);
+    tl.fromTo("#s1Win2", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 8.2);
+    // "bản mới nhất" / "v1.9.6"
+    tl.fromTo("#s1P1", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 10.6);
+    tl.fromTo("#s1P2", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 11.3);
+    tl.set("#s1L", { opacity: 0 }, 13.0);
+    window.__timelines["step1"] = tl;
+  </script>
+</template>

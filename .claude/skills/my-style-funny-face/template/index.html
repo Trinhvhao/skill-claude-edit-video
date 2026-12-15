@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=720, height=1280" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Manrope"; font-weight: 400 800; src: url("assets/fonts/manrope-vietnamese.woff2") format("woff2");
+        unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+      @font-face { font-family: "Manrope"; font-weight: 400 800; src: url("assets/fonts/manrope-latin-ext.woff2") format("woff2");
+        unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+      @font-face { font-family: "Manrope"; font-weight: 400 800; src: url("assets/fonts/manrope-latin.woff2") format("woff2");
+        unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 720px; height: 1280px; overflow: hidden; background: #ffd83d; }
+      #root { position: relative; width: 720px; height: 1280px; overflow: hidden; font-family: "Manrope", sans-serif; color: #111; }
+      #stage { position: absolute; inset: 0; }
+      /* backgrounds: yellow comic page, then blue after the kick, then the end card */
+      .bg { position: absolute; inset: -40px; }
+      #bg1 { background: radial-gradient(circle, rgba(0,0,0,0.09) 2.2px, transparent 2.6px) 0 0 / 26px 26px, #ffd83d; }
+      #bg2 { background: radial-gradient(circle, rgba(255,255,255,0.14) 2.2px, transparent 2.6px) 0 0 / 26px 26px, #2f6df0; opacity: 0; }
+      #rays { position: absolute; left: -290px; top: -60px; width: 1300px; height: 1300px; opacity: 0;
+        background: repeating-conic-gradient(rgba(255,255,255,0.16) 0deg 10deg, transparent 10deg 20deg); border-radius: 50%; }
+
+      #cap { position: absolute; left: 0; width: 720px; top: 170px; text-align: center; font-size: 52px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+      .ln { position: absolute; left: 0; width: 720px; opacity: 0; }
+      .ln em { font-style: normal; color: #e5484d; }
+      #l4 { color: #fff; }
+
+      #sh { position: absolute; left: 245px; top: 892px; width: 230px; height: 36px; border-radius: 50%; background: rgba(0,0,0,0.22); }
+      #h { position: absolute; left: 210px; top: 505px; width: 300px; height: 407px; z-index: 5; }
+      #hs { position: absolute; inset: 0; transform-origin: 50% 100%; }
+      #hs img { position: absolute; inset: 0; width: 100%; height: 100%;
+        filter: drop-shadow(0 0 0 #fff) drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 10px 14px rgba(0,0,0,0.25)); }
+      #shades { position: absolute; left: 50px; top: 160px; width: 200px; font-size: 150px; line-height: 1; text-align: center; opacity: 0; }
+
+      .tool { position: absolute; line-height: 1; opacity: 0; z-index: 6; }
+      #hammer { left: 330px; top: 250px; font-size: 280px; transform-origin: 85% 85%; }
+      #glove { left: -40px; top: 560px; font-size: 230px; }
+      #boot { left: -60px; top: 860px; font-size: 260px; }
+
+      #stars { position: absolute; left: 360px; top: 520px; width: 0; height: 0; z-index: 7; opacity: 0; }
+      #stars span { position: absolute; font-size: 54px; line-height: 1; }
+
+      .burst { position: absolute; width: 330px; height: 330px; opacity: 0; z-index: 8; }
+      .burst svg { position: absolute; inset: 0; }
+      .burst b { position: absolute; left: 0; right: 0; top: 118px; text-align: center; font-size: 74px; font-weight: 800; font-style: italic;
+        letter-spacing: -0.03em; color: #fff; -webkit-text-stroke: 6px #111; paint-order: stroke fill; }
+      #b1 { left: 400px; top: 520px; } #b2 { left: 400px; top: 470px; } #b3 { left: 20px; top: 640px; }
+
+      .skid { position: absolute; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.8); opacity: 0; z-index: 4; }
+
+      #wipe { position: absolute; inset: 0; background: #ffd83d; transform-origin: 0 50%; z-index: 9; }
+      #end { position: absolute; inset: 0; z-index: 10; opacity: 0; }
+      #end .t1 { position: absolute; left: 0; width: 720px; top: 820px; text-align: center; font-size: 60px; font-weight: 800; letter-spacing: -0.03em; }
+      #end .t2 { position: absolute; left: 0; width: 720px; top: 900px; text-align: center; font-family: "JetBrains Mono", monospace; font-size: 26px; color: #2f6df0; }
+      #end .t3 { position: absolute; left: 60px; width: 600px; top: 200px; text-align: center; font-size: 46px; font-weight: 800; line-height: 1.2; letter-spacing: -0.02em; }
+      #eh { position: absolute; left: 250px; top: 400px; width: 220px; height: 298px; }
+      #eh img { width: 100%; height: 100%; filter: drop-shadow(0 0 0 #fff) drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 10px 14px rgba(0,0,0,0.25)); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="12" data-fps="30" data-width="720" data-height="1280">
+      <div id="stage">
+        <div class="bg" id="bg1"></div>
+        <div class="bg" id="bg2"></div>
+        <div id="rays"></div>
+        <div id="cap">
+          <div class="ln" id="l1">Một ngày bình thường…</div>
+          <div class="ln" id="l2">cho đến khi <em>bị hành</em></div>
+          <div class="ln" id="l3">BỊ ĐÁ VĂNG LUÔN 😭</div>
+          <div class="ln" id="l4">Nhưng vẫn ổn 😎</div>
+        </div>
+        <div id="sh"></div>
+        <div class="skid" style="left:120px;top:860px;width:120px"></div><div class="skid" style="left:60px;top:880px;width:170px"></div><div class="skid" style="left:140px;top:900px;width:90px"></div>
+        <div id="h"><div id="hs"><img src="assets/head.png" alt="" /><div id="shades">🕶️</div></div></div>
+        <div id="stars"><span style="left:-150px;top:-20px">⭐</span><span style="left:110px;top:-40px">💫</span><span style="left:-20px;top:-90px">⭐</span></div>
+        <div class="tool" id="hammer">🔨</div>
+        <div class="tool" id="glove">🥊</div>
+        <div class="tool" id="boot">👟</div>
+        <div class="burst" id="b1"><svg viewBox="0 0 330 330"><polygon points="165,8 196,105 290,52 240,140 322,175 232,200 270,300 182,240 150,322 128,232 30,282 88,196 6,160 94,130 50,40 140,96" fill="#ff4d4d" stroke="#111" stroke-width="7" stroke-linejoin="round"/></svg><b>BONK!</b></div>
+        <div class="burst" id="b2"><svg viewBox="0 0 330 330"><polygon points="165,8 196,105 290,52 240,140 322,175 232,200 270,300 182,240 150,322 128,232 30,282 88,196 6,160 94,130 50,40 140,96" fill="#ffb020" stroke="#111" stroke-width="7" stroke-linejoin="round"/></svg><b>POW!</b></div>
+        <div class="burst" id="b3"><svg viewBox="0 0 330 330"><polygon points="165,8 196,105 290,52 240,140 322,175 232,200 270,300 182,240 150,322 128,232 30,282 88,196 6,160 94,130 50,40 140,96" fill="#7c4dff" stroke="#111" stroke-width="7" stroke-linejoin="round"/></svg><b>BỐP!</b></div>
+        <div id="wipe"></div>
+      </div>
+      <div id="end">
+        <div class="t3">Theo dõi để xem mình<br />bị hành tiếp 😂</div>
+        <div id="eh"><img src="assets/head.png" alt="" /></div>
+        <div class="t1">Trinh Hao IT</div>
+        <div class="t2">@itlamcontent</div>
+      </div>
+
+      <audio id="s0" class="clip" src="assets/sfx/whistle-down.wav" data-start="0.0" data-duration="0.6" data-volume="0.36" data-track-index="11"></audio>
+      <audio id="s1" class="clip" src="assets/sfx/boing.wav" data-start="0.4" data-duration="0.8" data-volume="0.45" data-track-index="12"></audio>
+      <audio id="s2" class="clip" src="assets/sfx/boing.wav" data-start="1.06" data-duration="0.8" data-volume="0.315" data-track-index="13"></audio>
+      <audio id="s3" class="clip" src="assets/sfx/boing.wav" data-start="1.5" data-duration="0.8" data-volume="0.203" data-track-index="14"></audio>
+      <audio id="s4" class="clip" src="assets/sfx/whoosh-short.wav" data-start="2.4" data-duration="0.57" data-volume="0.27" data-track-index="15"></audio>
+      <audio id="s5" class="clip" src="assets/sfx/whoosh-short.wav" data-start="2.75" data-duration="0.57" data-volume="0.405" data-track-index="16"></audio>
+      <audio id="s6" class="clip" src="assets/sfx/bonk.wav" data-start="3.0" data-duration="1.0" data-volume="0.45" data-track-index="17"></audio>
+      <audio id="s7" class="clip" src="assets/sfx/sparkle.wav" data-start="3.08" data-duration="1.2" data-volume="0.248" data-track-index="18"></audio>
+      <audio id="s8" class="clip" src="assets/sfx/boing.wav" data-start="3.55" data-duration="0.8" data-volume="0.405" data-track-index="19"></audio>
+      <audio id="s9" class="clip" src="assets/sfx/whoosh-short.wav" data-start="4.7" data-duration="0.57" data-volume="0.315" data-track-index="20"></audio>
+      <audio id="s10" class="clip" src="assets/sfx/punch.wav" data-start="4.98" data-duration="0.7" data-volume="0.45" data-track-index="21"></audio>
+      <audio id="s11" class="clip" src="assets/sfx/whoosh-short.wav" data-start="6.5" data-duration="0.57" data-volume="0.27" data-track-index="22"></audio>
+      <audio id="s12" class="clip" src="assets/sfx/kick.wav" data-start="6.79" data-duration="0.8" data-volume="0.45" data-track-index="23"></audio>
+      <audio id="s13" class="clip" src="assets/sfx/whistle-up.wav" data-start="6.85" data-duration="0.7" data-volume="0.405" data-track-index="24"></audio>
+      <audio id="s14" class="clip" src="assets/sfx/whoosh.wav" data-start="7.1" data-duration="0.57" data-volume="0.405" data-track-index="25"></audio>
+      <audio id="s15" class="clip" src="assets/sfx/tumble.wav" data-start="7.6" data-duration="0.7" data-volume="0.45" data-track-index="26"></audio>
+      <audio id="s16" class="clip" src="assets/sfx/boing.wav" data-start="8.15" data-duration="0.8" data-volume="0.27" data-track-index="27"></audio>
+      <audio id="s17" class="clip" src="assets/sfx/ding.wav" data-start="8.7" data-duration="1.2" data-volume="0.27" data-track-index="28"></audio>
+      <audio id="s18" class="clip" src="assets/sfx/pop.wav" data-start="8.8" data-duration="0.14" data-volume="0.405" data-track-index="29"></audio>
+      <audio id="s19" class="clip" src="assets/sfx/pop.wav" data-start="9.15" data-duration="0.14" data-volume="0.405" data-track-index="30"></audio>
+      <audio id="s20" class="clip" src="assets/sfx/pop.wav" data-start="9.5" data-duration="0.14" data-volume="0.405" data-track-index="31"></audio>
+      <audio id="s21" class="clip" src="assets/sfx/whoosh.wav" data-start="10.05" data-duration="0.57" data-volume="0.45" data-track-index="32"></audio>
+      <audio id="s22" class="clip" src="assets/sfx/pop.wav" data-start="10.7" data-duration="0.14" data-volume="0.45" data-track-index="33"></audio>
+      <audio id="s23" class="clip" src="assets/sfx/laugh.wav" data-start="10.75" data-duration="1.25" data-volume="0.315" data-track-index="34"></audio>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+
+      // squash on landing, then spring back
+      const SQUASH = (t, sx = 1.28, sy = 0.72) => {
+        tl.to("#hs", { scaleX: sx, scaleY: sy, duration: 0.07, ease: "power2.out" }, t);
+        tl.to("#hs", { scaleX: 1, scaleY: 1, duration: 0.45, ease: "elastic.out(1.1, 0.35)" }, t + 0.07);
+      };
+      // camera shake: fixed offsets, decaying
+      const SHAKE = (t, a = 1) => {
+        const K = [[14, -9], [-12, 7], [10, 11], [-8, -7], [5, 5], [-3, -2], [0, 0]];
+        K.forEach(([x, y], i) => tl.to("#stage", { x: x * a, y: y * a, duration: 0.035, ease: "none" }, t + i * 0.035));
+      };
+      const BURST = (sel, t, rot = -8) => {
+        tl.fromTo(sel, { opacity: 0, scale: 0.2, rotation: rot - 30 }, { opacity: 1, scale: 1, rotation: rot, duration: 0.22, ease: "back.out(3)" }, t);
+        tl.to(sel, { opacity: 0, scale: 1.25, duration: 0.2, ease: "power2.in" }, t + 0.6);
+      };
+      const LINE = (sel, t, out) => {
+        tl.fromTo(sel, { opacity: 0, y: 30, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(2.5)" }, t);
+        tl.to(sel, { opacity: 0, y: -20, duration: 0.18 }, out);
+      };
+
+      // ---- 1. drop in and bounce (0–2.4) ----
+      tl.fromTo("#h", { y: -1100 }, { y: 0, duration: 0.45, ease: "power2.in" }, 0);
+      tl.fromTo("#sh", { scale: 0.3, opacity: 0.2 }, { scale: 1, opacity: 1, duration: 0.45, ease: "power2.in" }, 0);
+      SQUASH(0.45);
+      [[0.52, 260, 0.3], [1.12, 120, 0.22], [1.56, 45, 0.15]].forEach(([t, hgt, d]) => {
+        tl.to("#h", { y: -hgt, duration: d, ease: "power2.out" }, t);
+        tl.to("#h", { y: 0, duration: d, ease: "power2.in" }, t + d);
+        tl.to("#sh", { scale: 1 - hgt / 400, duration: d, ease: "power2.out" }, t);
+        tl.to("#sh", { scale: 1, duration: d, ease: "power2.in" }, t + d);
+        SQUASH(t + 2 * d, 1 + hgt / 1000, 1 - hgt / 1000);
+      });
+      LINE("#l1", 0.4, 2.35);
+      // little happy wiggle
+      tl.to("#h", { rotation: -7, duration: 0.12, ease: "sine.inOut" }, 1.95);
+      tl.to("#h", { rotation: 7, duration: 0.18, ease: "sine.inOut" }, 2.07);
+      tl.to("#h", { rotation: 0, duration: 0.12, ease: "sine.inOut" }, 2.25);
+
+      // ---- 2. hammer BONK (2.4–4.4) ----
+      LINE("#l2", 2.45, 4.35);
+      tl.fromTo("#hammer", { opacity: 1, x: 300, y: -500, rotation: 30 }, { x: 40, y: -170, rotation: -110, duration: 0.35, ease: "power2.out" }, 2.4);
+      tl.to("#hammer", { rotation: -55, x: -70, y: 175, duration: 0.14, ease: "power3.in" }, 2.86);
+      tl.to("#h", { rotation: 0, duration: 0.01 }, 2.99);
+      tl.to("#hs", { scaleX: 1.55, scaleY: 0.28, duration: 0.05, ease: "power4.out" }, 3.0);
+      SHAKE(3.0, 1.2);
+      BURST("#b1", 3.0, -10);
+      tl.to("#hammer", { y: -700, x: 250, rotation: 50, duration: 0.4, ease: "power2.in" }, 3.3);
+      tl.to("#hs", { scaleX: 1, scaleY: 1, duration: 0.7, ease: "elastic.out(1.2, 0.28)" }, 3.6);
+      tl.fromTo("#stars", { opacity: 0, scaleY: 0.6 }, { opacity: 1, scaleY: 0.6, duration: 0.1 }, 3.02);
+      tl.to("#stars", { rotation: 720, duration: 1.3, ease: "none" }, 3.02);
+      tl.fromTo("#stars", { y: 270 }, { y: 270, duration: 0.01, immediateRender: false }, 3.02);
+      tl.to("#stars", { y: 0, duration: 0.35, ease: "back.out(2)" }, 3.6);
+      tl.to("#stars", { opacity: 0, duration: 0.2 }, 4.15);
+      // dizzy wobble
+      [[3.95, -10], [4.1, 9], [4.25, -5], [4.38, 0]].forEach(([t, r]) => tl.to("#h", { rotation: r, duration: 0.14, ease: "sine.inOut" }, t));
+
+      // ---- 3. glove POW (4.4–6.2) ----
+      tl.set("#glove", { scaleX: -1 }, 0);
+      tl.fromTo("#glove", { opacity: 1, x: -400 }, { x: -260, duration: 0.3, ease: "power2.out" }, 4.45);
+      tl.to("#glove", { x: 170, duration: 0.14, ease: "power3.in" }, 4.86);
+      tl.to("#glove", { x: 330, duration: 0.16, ease: "power2.out" }, 5.0);
+      tl.to("#h", { x: 230, rotation: 28, duration: 0.18, ease: "power3.out" }, 5.0);
+      tl.to("#hs", { scaleX: 0.72, scaleY: 1.12, duration: 0.06 }, 5.0);
+      tl.to("#hs", { scaleX: 1, scaleY: 1, duration: 0.5, ease: "elastic.out(1, 0.3)" }, 5.1);
+      tl.to("#sh", { x: 230, duration: 0.18, ease: "power3.out" }, 5.0);
+      SHAKE(5.0, 1);
+      BURST("#b2", 5.0, 8);
+      tl.to("#glove", { x: -500, duration: 0.3, ease: "power2.in" }, 5.2);
+      tl.to("#h", { x: 0, rotation: -6, duration: 0.5, ease: "back.out(1.4)" }, 5.4);
+      tl.to("#sh", { x: 0, duration: 0.5, ease: "back.out(1.4)" }, 5.4);
+      tl.to("#h", { rotation: 0, duration: 0.3, ease: "sine.inOut" }, 5.9);
+
+      // ---- 4. the kick launches the head into the camera = the transition (6.2–7.6) ----
+      LINE("#l3", 6.82, 7.2);
+      tl.fromTo("#boot", { opacity: 1, x: -400, y: 300, rotation: 20 }, { x: -120, y: 120, rotation: 35, duration: 0.3, ease: "power2.out" }, 6.25);
+      tl.to("#boot", { x: 120, y: -40, rotation: -15, duration: 0.15, ease: "power3.in" }, 6.65);
+      tl.to("#hs", { scaleX: 1.25, scaleY: 0.8, duration: 0.05 }, 6.8);
+      SHAKE(6.8, 1.4);
+      BURST("#b3", 6.8, -12);
+      tl.to("#boot", { x: -500, y: 400, duration: 0.35, ease: "power2.in" }, 6.95);
+      tl.to("#sh", { opacity: 0, duration: 0.15 }, 6.85);
+      tl.to("#h", { y: -260, x: 40, rotation: 540, scale: 9, duration: 0.55, ease: "power2.in" }, 6.85);
+      // behind the giant head the page turns blue
+      tl.set(["#bg1"], { opacity: 0 }, 7.3);
+      tl.set(["#bg2", "#rays"], { opacity: 1 }, 7.3);
+      tl.set("#h", { opacity: 0 }, 7.42);
+      tl.set("#hs", { scaleX: 1, scaleY: 1 }, 7.42);
+
+      // ---- 5. back in, tumbling, then dancing with shades (7.6–10) ----
+      tl.to("#rays", { rotation: 90, duration: 4.4, ease: "none" }, 7.3);
+      tl.set("#h", { opacity: 1, scale: 1 }, 7.6);
+      tl.fromTo("#h", { x: -760, y: -380, rotation: -720 }, { x: 0, y: 0, rotation: 0, duration: 0.6, ease: "power2.out", immediateRender: false }, 7.6);
+      tl.fromTo("#sh", { opacity: 0, x: 0 }, { opacity: 1, duration: 0.3, immediateRender: false }, 7.9);
+      SQUASH(8.2, 1.22, 0.8);
+      tl.fromTo(".skid", { opacity: 0, scaleX: 0.2 }, { opacity: 1, scaleX: 1, duration: 0.12, stagger: 0.04 }, 8.15);
+      tl.to(".skid", { opacity: 0, x: -60, duration: 0.3 }, 8.4);
+      tl.fromTo("#shades", { opacity: 0, y: -420 }, { opacity: 1, y: 0, duration: 0.32, ease: "bounce.out" }, 8.4);
+      LINE("#l4", 8.55, 9.95);
+      [8.8, 9.15, 9.5].forEach((t, i) => {
+        const r = i % 2 ? -12 : 12;
+        tl.to("#h", { y: -110, rotation: r, duration: 0.15, ease: "power2.out" }, t);
+        tl.to("#h", { y: 0, duration: 0.15, ease: "power2.in" }, t + 0.15);
+        tl.to("#sh", { scale: 0.7, duration: 0.15, ease: "power2.out" }, t);
+        tl.to("#sh", { scale: 1, duration: 0.15, ease: "power2.in" }, t + 0.15);
+        SQUASH(t + 0.3, 1.15, 0.87);
+      });
+      tl.to("#h", { rotation: 0, duration: 0.1 }, 9.8);
+
+      // ---- 6. the head flies across and drags the end card in (10–12) ----
+      tl.fromTo("#wipe", { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: "power2.in" }, 10.05);
+      tl.to("#h", { x: 900, y: -150, rotation: 360, scale: 2.2, duration: 0.45, ease: "power2.in" }, 10.05);
+      tl.set("#h", { zIndex: 11 }, 10.05);
+      tl.set("#end", { opacity: 1 }, 10.5);
+      tl.fromTo("#eh", { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.45, ease: "back.out(2.2)" }, 10.7);
+      tl.fromTo("#end .t3", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, 10.6);
+      tl.fromTo(["#end .t1", "#end .t2"], { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, stagger: 0.08 }, 10.85);
+      // a little bow
+      tl.to("#eh", { rotation: 14, y: 12, duration: 0.18, ease: "power2.out" }, 11.25);
+      tl.to("#eh", { rotation: 0, y: 0, duration: 0.3, ease: "back.out(2)" }, 11.45);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

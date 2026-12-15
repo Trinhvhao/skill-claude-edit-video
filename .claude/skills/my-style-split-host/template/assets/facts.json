@@ -1,0 +1,31 @@
+{
+  "repo": {
+    "repo": "ggml-org/whisper.cpp",
+    "stars": 55886,
+    "forks": 6395,
+    "license": "MIT",
+    "description": "Port of OpenAI's Whisper model in C/C++",
+    "latest": "v1.9.6",
+    "fetched": "2026-12-04"
+  },
+  "repo_top": {
+    "url": "https://github.com/ggml-org/whisper.cpp",
+    "marks": {
+      "star": {
+        "x": 1142,
+        "y": 188,
+        "w": 106,
+        "h": 28,
+        "text": "Star55.9k (55.9k)"
+      }
+    }
+  },
+  "op_releases": {
+    "url": "https://github.com/ggml-org/whisper.cpp",
+    "landed": "https://github.com/ggml-org/whisper.cpp/releases"
+  },
+  "readme_scroll": {
+    "url": "https://github.com/ggml-org/whisper.cpp",
+    "sec": 5.5
+  }
+}

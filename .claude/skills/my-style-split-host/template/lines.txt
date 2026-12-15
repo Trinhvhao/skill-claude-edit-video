@@ -1,0 +1,15 @@
+# @giây  chế độ  lời   (chế độ: split | low | full | dark — khớp MODES trong index.html)
+# Đánh dấu: [khung xanh]  *serif nghiêng*  **xanh đậm**
+@0.10 split Muốn làm phụ đề tiếng Việt
+@1.50 split chạy *ngay* trên máy?
+@3.05 full  [Miễn phí] luôn.
+@4.35 split Dùng [whisper.cpp]
+@5.60 split hơn [55.000] sao GitHub.
+@8.30 low   Vào [Releases]
+@10.0 low   tải bản mới nhất [v1.9.6]
+@13.1 split Một lệnh, 11 giây audio
+@14.5 split *xong* trong [7 giây]
+@16.3 dark  README có **đủ** hướng dẫn
+@18.9 full  Comment [WHISPER]
+@20.1 full  mình gửi *hướng dẫn*
+@end 21.4

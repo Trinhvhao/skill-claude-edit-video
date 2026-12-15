@@ -1,0 +1,35 @@
+[
+  {
+    "type": "github",
+    "name": "repo",
+    "repo": "ggml-org/whisper.cpp"
+  },
+  {
+    "type": "shot",
+    "name": "repo_top",
+    "url": "https://github.com/ggml-org/whisper.cpp",
+    "marks": {
+      "star": {
+        "text": "Star"
+      }
+    }
+  },
+  {
+    "type": "click",
+    "name": "op_releases",
+    "url": "https://github.com/ggml-org/whisper.cpp",
+    "target": "h2 a[href$='/releases']",
+    "waitUrl": "/releases",
+    "after": {
+      "dy": 300,
+      "sec": 1.4
+    }
+  },
+  {
+    "type": "scroll",
+    "name": "readme_scroll",
+    "url": "https://github.com/ggml-org/whisper.cpp",
+    "dy": 1600,
+    "sec": 4.5
+  }
+]

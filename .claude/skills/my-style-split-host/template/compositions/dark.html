@@ -1,0 +1,24 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    #dkBg { position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 30%, #23306b 0%, #12163a 45%, #0b0d1a 100%); }
+  </style>
+  <div id="root" data-composition-id="dark" data-width="1080" data-height="1920">
+    <div class="layer dark" id="dkL" style="opacity: 0">
+      <!-- cảnh nền tối, chỉ có hình (host tắt): README cuộn thật (video vScroll ở root nằm trong ô này) -->
+      <div id="dkBg"></div>
+      <div class="title"><div class="l1">Hướng dẫn đầy đủ</div><div class="l2" id="dkT2">ngay trong README</div></div>
+      <div class="win night" id="dkWin" style="left: 90px; top: 440px; width: 900px"><div class="bar"><i></i><i></i><i></i><span>README.md</span></div><div style="height: 600px"></div></div>
+      <div class="pills" style="top: 1110px"><div class="pill blue" id="dkP1">Windows · Mac · Linux</div></div>
+    </div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    tl.set("#dkL", { opacity: 1 }, 16.2);
+    tl.fromTo("#dkT2", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, 16.3);
+    tl.fromTo("#dkWin", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "power3.out" }, 16.2);
+    tl.fromTo("#dkP1", { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: "back.out(2)" }, 17.0);
+    tl.set("#dkL", { opacity: 0 }, 18.8);
+    window.__timelines["dark"] = tl;
+  </script>
+</template>

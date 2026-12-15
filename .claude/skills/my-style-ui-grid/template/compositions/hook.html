@@ -1,0 +1,54 @@
+<template>
+  <style>
+    #root { position: absolute; inset: 0; pointer-events: none; }
+    /* Hook: the channel title (3 tiers) lands first, then a terminal types the topic, then the three items drop in as dashed slots that fill. */
+    #h-term { left: 90px; top: 545px; width: 540px; height: 150px; }
+    #h-type { position: absolute; left: 22px; top: 68px; font-family: "JetBrains Mono", monospace; font-size: 26px; color: #e8e8ec; white-space: nowrap;
+      clip-path: inset(0 100% 0 0); }
+    #h-type b { color: var(--green-on-dark); font-weight: 500; }
+    #h-caret { position: absolute; top: 70px; width: 13px; height: 28px; background: var(--blue-hi); }
+    .slot { position: absolute; top: 740px; width: 180px; height: 120px; border-radius: 22px; border: 2px dashed #c2c2ca;
+      display: flex; align-items: center; justify-content: center; font-family: "JetBrains Mono", monospace; font-size: 26px; color: #a6a6ae; }
+    .fill { position: absolute; inset: -2px; border-radius: 22px; background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 0 0 2.5px #9db3ee, 0 0 0 7px rgba(59, 111, 216, 0.10), 0 10px 22px rgba(59, 111, 216, 0.16); opacity: 0;
+      font-family: "JetBrains Mono", monospace; font-size: 22px; font-weight: 700; color: var(--ink); }
+    .fill small { font-size: 12.5px; color: var(--blue); letter-spacing: 0.08em; font-weight: 500; }
+  </style>
+  <div id="root" data-composition-id="hook" data-width="720" data-height="1280"><div id="h-all" class="layer">
+    <div class="bt" id="h-title" style="top:282px;">
+      <div class="bt-l1" id="h-t1"><b>Dùng Git</b> mỗi ngày?</div>
+      <div id="h-t2"><div class="bt-l2">3 lệnh cứu bạn</div></div>
+      <div class="bt-pill" id="h-t3">khỏi <em>mất code</em> lần nữa</div>
+    </div>
+    <div id="h-term" class="win dark">
+      <div class="tb"><i></i><i></i><i></i><span>terminal</span></div>
+      <div id="h-type"><b>$</b> git --help</div>
+      <div id="h-caret" style="left:22px;"></div>
+    </div>
+    <div class="slot" id="hs1" style="left:60px;">?<div class="fill">stash<small>LỆNH 01</small></div></div>
+    <div class="slot" id="hs2" style="left:270px;">?<div class="fill">bisect<small>LỆNH 02</small></div></div>
+    <div class="slot" id="hs3" style="left:480px;">?<div class="fill">reflog<small>LỆNH 03</small></div></div>
+  </div></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const E = (sel, t, from = {}, to = {}) => tl.fromTo(sel, { opacity: 0, y: 18, scale: 0.95, filter: "blur(8px)", ...from },
+      { opacity: 1, x: 0, y: 0, scale: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out", ...to }, t);
+    const OUT = (sel, t) => tl.to(sel, { opacity: 0, filter: "blur(10px)", scale: 0.96, duration: 0.22, ease: "power2.in" }, t);
+
+    // 0.0 the very first frame already has something on it — talk from frame 0.
+    // The channel title: headline, gradient payoff, pill — staggered pops.
+    E("#h-t1", 0, { y: 14, scale: 0.9 }, { ease: "back.out(1.8)", duration: 0.28 });
+    E("#h-t2", 0.12, { y: 14, scale: 0.8 }, { ease: "back.out(2)", duration: 0.32 });
+    E("#h-t3", 0.3, { y: 14, scale: 0.85 }, { ease: "back.out(1.8)", duration: 0.3 });
+    E("#h-term", 0.35, { y: 24 }, { duration: 0.25 });
+    const CW = 15.65 * (26 / 25); // mono advance per character at 26px
+    tl.fromTo("#h-type", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 0.7, ease: "steps(12)" }, 0.5);
+    tl.fromTo("#h-caret", { x: 0 }, { x: CW * 12 + 6, duration: 0.7, ease: "steps(12)" }, 0.5);
+    tl.to("#h-caret", { opacity: 0, duration: 0.01, yoyo: true, repeat: 5, repeatDelay: 0.22 }, 1.25);
+    [1, 2, 3].forEach((n, i) => E(`#hs${n}`, 1.0 + i * 0.08, { scale: 0.85, y: 0 }, { ease: "back.out(1.8)" }));
+    // 1.2 "Nhớ 3 lệnh này." — the slots fill one by one.
+    [1, 2, 3].forEach((n, i) => tl.fromTo(`#hs${n} .fill`, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(2)" }, 1.5 + i * 0.22));
+    OUT("#h-all", 2.7);
+    window.__timelines["hook"] = tl;
+  </script>
+</template>
